@@ -464,7 +464,7 @@ function HomeContent() {
         </div>
         {showBadge && (
           <div className="mt-5 flex justify-center">
-            <a href="https://apps.apple.com/app/id6775077464" aria-label="Download ATC Clearance AI on the App Store">
+            <a href="https://apps.apple.com/app/apple-store/id6775077464?pt=128840888&ct=ATC%20Clearance%20Campaign&mt=8" aria-label="Download ATC Clearance AI on the App Store">
               <img src="/app-store-badge.svg" alt="Download on the App Store" width="120" height="40" />
             </a>
           </div>
