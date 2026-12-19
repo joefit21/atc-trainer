@@ -3,6 +3,7 @@ import { useState, useRef, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { supabase } from '@/lib/supabase'
 import { Capacitor } from '@capacitor/core'
+import { recordWin, askForReview } from '@/lib/review-prompt'
 
 const IS_NATIVE = Capacitor.isNativePlatform()
 
@@ -342,6 +343,22 @@ export default function RadioLab() {
       audio.currentTime = 0
     }
   }
+
+  // iOS app only: count each graded result and, after a strong one, ask once for an App Store rating.
+  useEffect(() => {
+    if (isDemo || phase !== 'debrief' || !debrief) return
+    recordWin()
+    if (!(debrief.overall_score >= 80)) return
+    const t = setTimeout(() => askForReview(3), 3000)
+    return () => clearTimeout(t)
+  }, [phase, debrief]) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (isDemo || !ifrShowResults) return
+    recordWin()
+    if (!(ifrScore >= 80)) return
+    const t = setTimeout(() => askForReview(3), 3000)
+    return () => clearTimeout(t)
+  }, [ifrShowResults]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const startRecording = async () => {
     stopSpokenAudio()
