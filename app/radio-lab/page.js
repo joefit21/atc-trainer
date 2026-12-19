@@ -123,7 +123,7 @@ function InputPanel({ onSubmit, inputText, setInputText, isRecording, isTranscri
         </button>
       </div>
       {transcriptionFailed && (
-        <p className="text-red-400 text-sm">Transcription failed — please try again or type your readback.</p>
+        <p className="text-red-400 text-sm">Didn't catch that — please tap 🎙️ and try again, or type your readback.</p>
       )}
     </form>
   )
@@ -361,6 +361,7 @@ export default function RadioLab() {
           const res     = await authedFetch('/api/transcribe', { method: 'POST', body: fd })
           const { text } = await res.json()
           setIsTranscribing(false)
+          if (!text) setTranscriptionFailed(true)
           setInputText(text || '')
         } catch {
           setIsTranscribing(false)
