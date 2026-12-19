@@ -204,6 +204,9 @@ function HomeContent() {
   }, [])
 
   const isNative = Capacitor.isNativePlatform()
+  // The App Store badge only appears on the website, never inside the iOS app.
+  const [showBadge, setShowBadge] = useState(false)
+  useEffect(() => { setShowBadge(!Capacitor.isNativePlatform()) }, [])
   const signupUrl = isNative ? '/subscribe' : (region && region !== 'default' ? `/signup?region=${region}` : '/signup')
 
   return (
@@ -459,6 +462,13 @@ function HomeContent() {
           <a href="/privacy" className="hover:text-gray-300 transition">Privacy Policy</a>
           {!isNative && <a href="https://www.flight-levels.com" className="hover:text-gray-300 transition">flight-levels.com</a>}
         </div>
+        {showBadge && (
+          <div className="mt-5 flex justify-center">
+            <a href="https://apps.apple.com/app/id6775077464" aria-label="Download ATC Clearance AI on the App Store">
+              <img src="/app-store-badge.svg" alt="Download on the App Store" width="120" height="40" />
+            </a>
+          </div>
+        )}
       </footer>
     </main>
   )
