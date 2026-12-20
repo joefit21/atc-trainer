@@ -8,6 +8,11 @@ const supabase = createClient(
   process.env.SUPABASE_SERVICE_ROLE_KEY
 )
 
+// Every product shares one Stripe account, so this webhook also hears about other products' purchases.
+// Checkouts are tagged with metadata.product; skip the ones that don't include this product.
+// Untagged purchases (made before tagging) are handled as before.
+const OTHER_PRODUCTS = ['adm', 'checkride', 'flight_review']
+
 export async function POST(request) {
   const body = await request.text()
   const signature = request.headers.get('stripe-signature')
@@ -21,8 +26,7 @@ export async function POST(request) {
 
   if (event.type === 'checkout.session.completed') {
     const session = event.data.object
-    // ADM Trainer shares this Stripe account and customers; its purchases are handled by its own webhook.
-    if (session.metadata?.product === 'adm') return Response.json({ received: true })
+    if (OTHER_PRODUCTS.includes(session.metadata?.product)) return Response.json({ received: true })
 
     // Primary: userId in session metadata (ATC Trainer individual checkout)
     // Fallback: supabase_uid in customer metadata (bundle checkout)
@@ -47,7 +51,7 @@ export async function POST(request) {
 
   if (event.type === 'customer.subscription.deleted') {
     const subscription = event.data.object
-    if (subscription.metadata?.product === 'adm') return Response.json({ received: true })
+    if (OTHER_PRODUCTS.includes(subscription.metadata?.product)) return Response.json({ received: true })
     const { data } = await supabase
       .from('profiles')
       .select('id')

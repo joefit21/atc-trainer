@@ -26,7 +26,8 @@ export async function POST(req) {
       payment_method_types: ['card'],
       mode: 'subscription',
       line_items: [{ price: priceId, quantity: 1 }],
-      metadata: { userId },
+      metadata: { userId, product: 'bundle' },
+      subscription_data: { metadata: { product: 'bundle' } },
       success_url: `${process.env.NEXT_PUBLIC_SITE_URL}/payment-success?bundle=1`,
       cancel_url: `${process.env.NEXT_PUBLIC_SITE_URL}/signup`,
     })

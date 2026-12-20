@@ -28,7 +28,8 @@ export async function POST(request) {
         }
       ],
       allow_promotion_codes: true,
-      metadata: { userId },
+      metadata: { userId, product: 'atc' },
+      subscription_data: { metadata: { product: 'atc' } },
       success_url: `${process.env.NEXT_PUBLIC_SITE_URL}/payment-success?session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${process.env.NEXT_PUBLIC_SITE_URL}/signup`
     })
