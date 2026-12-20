@@ -1,5 +1,6 @@
 import Stripe from 'stripe'
 import { createClient } from '@supabase/supabase-js'
+import { ownCustomer } from '@/lib/billing-customer'
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY)
 const supabase = createClient(
@@ -24,10 +25,9 @@ export async function POST(request) {
 
     let customerId = profile?.stripe_customer_id
 
-    // Fallback: look up Stripe customer by email (covers iOS subscribers with no stripe_customer_id)
+    // Fallback: a customer under this email that is provably this login's (none saved on the profile)
     if (!customerId && user.email) {
-      const customers = await stripe.customers.list({ email: user.email, limit: 1 })
-      customerId = customers.data[0]?.id
+      customerId = (await ownCustomer(stripe, user))?.id
     }
 
     if (!customerId) {

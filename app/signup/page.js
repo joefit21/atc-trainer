@@ -2,6 +2,7 @@
 import { useState, useEffect, Suspense } from 'react'
 import { useSearchParams } from 'next/navigation'
 import { supabase } from '@/lib/supabase'
+import { authHeader } from '@/lib/auth-header'
 
 const REGIONAL_PRICE = {
   india: '$9',
@@ -71,7 +72,7 @@ function SignupForm() {
       const activeRegion = regionOverride || region
       const res = await fetch(endpoint, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', ...(await authHeader()) },
         body: JSON.stringify({ userId: user.id, email: user.email, region: activeRegion }),
       })
       const result = await res.json()
@@ -124,7 +125,7 @@ function SignupForm() {
         }
         const res = await fetch(checkoutEndpoint, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: { 'Content-Type': 'application/json', ...(await authHeader()) },
           body: JSON.stringify(buildCheckoutBody(signInData.user.id, email)),
         })
         const result = await res.json()
@@ -139,7 +140,7 @@ function SignupForm() {
 
     const res = await fetch(checkoutEndpoint, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', ...(await authHeader()) },
       body: JSON.stringify(buildCheckoutBody(data.user.id, email)),
     })
     const result = await res.json()

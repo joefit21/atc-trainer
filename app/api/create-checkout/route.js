@@ -1,10 +1,17 @@
 import Stripe from 'stripe'
+import { getUser } from '@/lib/request-user'
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY)
 
 export async function POST(request) {
   try {
-    const { userId, email, region, plan } = await request.json()
+    // The buyer is whoever is signed in. An email or user id sent by the page is ignored:
+    // it could attach this checkout to someone else's billing account.
+    const user = await getUser(request)
+    if (!user) return Response.json({ error: 'Please log in again to continue.' }, { status: 401 })
+    const userId = user.id
+    const email = user.email
+    const { region, plan } = await request.json()
 
     const basePriceId = region === 'india'
       ? process.env.INDIA_STRIPE_PRICE_ID

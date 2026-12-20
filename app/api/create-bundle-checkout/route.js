@@ -1,10 +1,18 @@
 import Stripe from 'stripe'
+import { getUser } from '@/lib/request-user'
+import { ownCustomer } from '@/lib/billing-customer'
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY)
 
 export async function POST(req) {
   try {
-    const { userId, email, plan } = await req.json()
+    // The buyer is whoever is signed in. An email or user id sent by the page is ignored:
+    // it could attach this checkout to someone else's billing account.
+    const user = await getUser(req)
+    if (!user) return Response.json({ error: 'Please log in again to continue.' }, { status: 401 })
+    const userId = user.id
+    const email = user.email
+    const { plan } = await req.json()
 
     const priceId = plan === '6mo'
       ? process.env.BUNDLE_6MO_STRIPE_PRICE_ID
@@ -13,10 +21,8 @@ export async function POST(req) {
         : process.env.BUNDLE_STRIPE_PRICE_ID
 
     // Check for existing Stripe customer to avoid duplicates
-    const existing = await stripe.customers.list({ email, limit: 1 })
-    const customer = existing.data.length > 0
-      ? existing.data[0]
-      : await stripe.customers.create({
+    const customer = await ownCustomer(stripe, user)
+      ?? await stripe.customers.create({
           email,
           metadata: { supabase_uid: userId },
         })
