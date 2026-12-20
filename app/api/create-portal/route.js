@@ -9,19 +9,24 @@ const supabase = createClient(
 
 export async function POST(request) {
   try {
-    const { userId, email } = await request.json()
+    // The account comes from the signed-in session, never from what the page sends:
+    // this opens someone's invoices, card and cancellation.
+    const token = request.headers.get('authorization')?.replace('Bearer ', '').trim()
+    if (!token) return Response.json({ error: 'Unauthorized' }, { status: 401 })
+    const { data: { user }, error: authError } = await supabase.auth.getUser(token)
+    if (authError || !user) return Response.json({ error: 'Unauthorized' }, { status: 401 })
 
     const { data: profile } = await supabase
       .from('profiles')
       .select('stripe_customer_id')
-      .eq('id', userId)
+      .eq('id', user.id)
       .single()
 
     let customerId = profile?.stripe_customer_id
 
     // Fallback: look up Stripe customer by email (covers iOS subscribers with no stripe_customer_id)
-    if (!customerId && email) {
-      const customers = await stripe.customers.list({ email, limit: 1 })
+    if (!customerId && user.email) {
+      const customers = await stripe.customers.list({ email: user.email, limit: 1 })
       customerId = customers.data[0]?.id
     }
 

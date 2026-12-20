@@ -717,9 +717,6 @@ export default function RadioLab() {
   // An App Store subscription can only be managed in Apple's own settings; a
   // subscription started on the website has a Stripe billing account.
   async function manageSubscription() {
-    const { data: { session } } = await supabase.auth.getSession()
-    const uid = session?.user?.id || user?.id
-    const email = session?.user?.email || user?.email
     if (IS_NATIVE) {
       try {
         const { Purchases } = await import('@revenuecat/purchases-capacitor')
@@ -731,7 +728,7 @@ export default function RadioLab() {
       } catch {}
     }
     try {
-      const res = await fetch('/api/create-portal', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ userId: uid, email }) })
+      const res = await authedFetch('/api/create-portal', { method: 'POST' })
       const { url, error } = await res.json()
       if (url) { window.location.href = url; return }
       if (error === 'no_stripe_customer') {
