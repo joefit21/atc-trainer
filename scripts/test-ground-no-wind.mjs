@@ -3,7 +3,7 @@
 // Run: BASE=http://localhost:3013 RUNS=12 node scripts/test-ground-no-wind.mjs
 const BASE = process.env.BASE || 'http://localhost:3013'
 const RUNS = Number(process.env.RUNS || 12)
-const headers = { 'Content-Type': 'application/json', 'X-Demo-Request': '1' }
+const headers = { 'Content-Type': 'application/json', 'X-Local-Test': '1' }
 const arrival = {
   scenario_type: 'classdarrival', airport_id: 'KPAO', airport_name: 'Palo Alto', state: 'CA', runway: '13', pattern: 'left',
   aircraft_type: 'Cessna 172', callsign_display: 'N4521H', callsign_spoken: 'November four five two one Hotel',

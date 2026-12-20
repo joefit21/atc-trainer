@@ -1,7 +1,7 @@
 // A missing callsign must always cost the same on the IFR and ground readback grader: 82, never 0 or 85.
 // Needs the dev server on port 3013. Run: node scripts/test-grade-callsign.mjs
 const BASE = process.env.BASE || 'http://localhost:3013'
-const grade = async (c, r, t) => (await fetch(BASE + '/api/grade', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ clearance_text: c, readback_text: r, scenario_type: t, is_demo: true }) })).json()
+const grade = async (c, r, t) => (await fetch(BASE + '/api/grade', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Local-Test': '1' }, body: JSON.stringify({ clearance_text: c, readback_text: r, scenario_type: t, is_demo: true }) })).json()
 const ifr = 'november one two tree alpha bravo, cleared to denver via the BAYLR six departure, then as filed, climb and maintain one zero thousand, expect flight level tree five zero one zero minutes after departure, departure frequency one two five point tree, squawk four tree two one'
 const rb = 'cleared to Denver via the Baylor six departure then as filed climb and maintain 10,000 expect flight level 350 ten minutes after departure departure frequency 125.3 squawk 4321'
 const ifrCv = ifr.replace('climb and maintain one zero thousand', 'climb via the SID')
@@ -58,7 +58,7 @@ const wrongCases = [
   ['"minutes" does not stand in for the city "Minneapolis"', dalRb.replace('the Minneapolis airport', 'the airport'), 80, /^Read back where you are cleared to\.$/],
 ]
 for (const [name, r, want, must] of wrongCases) {
-  const g = await (await fetch(BASE + '/api/grade', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ clearance_text: dal, readback_text: r, scenario_type: 'ifr', is_demo: true, callsign: 'DAL2989' }) })).json()
+  const g = await (await fetch(BASE + '/api/grade', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Local-Test': '1' }, body: JSON.stringify({ clearance_text: dal, readback_text: r, scenario_type: 'ifr', is_demo: true, callsign: 'DAL2989' }) })).json()
   const ok = g.score === want && must.test(g.feedback)
   console.log(ok ? 'ok  ' : 'FAIL', name.padEnd(56), g.score, JSON.stringify(g.feedback)); if (!ok) failed++
 }
@@ -74,12 +74,12 @@ const groundCases = [
   ['ground: taxiway said as a bare letter', gcs + 'runway 31 taxi via taxiway A hold short of runway 16', 100, /^Clean call/],
 ]
 for (const [name, r, want, must] of groundCases) {
-  const g = await (await fetch(BASE + '/api/grade', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ clearance_text: ground, readback_text: r, scenario_type: 'ground', is_demo: true, callsign: 'N123AB' }) })).json()
+  const g = await (await fetch(BASE + '/api/grade', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Local-Test': '1' }, body: JSON.stringify({ clearance_text: ground, readback_text: r, scenario_type: 'ground', is_demo: true, callsign: 'N123AB' }) })).json()
   const ok = g.score === want && must.test(g.feedback)
   console.log(ok ? 'ok  ' : 'FAIL', name.padEnd(56), g.score, JSON.stringify(g.feedback)); if (!ok) failed++
 }
 for (const [name, r, want, must, mustNot] of feedbackCases) {
-  const g = await (await fetch(BASE + '/api/grade', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ clearance_text: pal, readback_text: r, scenario_type: 'ifr', is_demo: true, callsign: 'N001XJ' }) })).json()
+  const g = await (await fetch(BASE + '/api/grade', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Local-Test': '1' }, body: JSON.stringify({ clearance_text: pal, readback_text: r, scenario_type: 'ifr', is_demo: true, callsign: 'N001XJ' }) })).json()
   const ok = g.score === want && must.test(g.feedback) && (!mustNot || !mustNot.test(g.feedback))
   console.log(ok ? 'ok  ' : 'FAIL', name.padEnd(56), g.score, JSON.stringify(g.feedback)); if (!ok) failed++
 }

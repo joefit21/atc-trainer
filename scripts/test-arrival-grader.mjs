@@ -39,7 +39,7 @@ let failed = 0
 for (const [name, exchanges, expect] of cases) {
   const rows = []
   for (let r = 0; r < RUNS; r++) {
-    const res = await (await fetch(`${BASE}/api/vfr-class-d-arrival-grade`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Demo-Request': '1' }, body: JSON.stringify({ scenario, exchanges }) })).json()
+    const res = await (await fetch(`${BASE}/api/vfr-class-d-arrival-grade`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Local-Test': '1' }, body: JSON.stringify({ scenario, exchanges }) })).json()
     rows.push(res.call_feedback ? res.call_feedback.map((c) => c.score) : null)
   }
   const bad = []

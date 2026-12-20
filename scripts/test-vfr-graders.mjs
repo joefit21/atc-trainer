@@ -12,7 +12,7 @@ async function run(group, url, makeBody, base, cases) {
     const items = edit(base)
     const bad = []
     for (let r = 0; r < RUNS; r++) {
-      const res = await (await fetch(`${BASE}${url}`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Demo-Request': '1' }, body: JSON.stringify(makeBody(items)) })).json()
+      const res = await (await fetch(`${BASE}${url}`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Local-Test': '1' }, body: JSON.stringify(makeBody(items)) })).json()
       const row = res.call_feedback?.map((c) => c.score)
       if (!row) { bad.push(`run ${r + 1}: no result (${res.error || ''})`); continue }
       items.forEach((_, i) => { const want = i in expect ? expect[i] : 100; if (row[i] !== want) bad.push(`run ${r + 1} call ${i}: got ${row[i]}, want ${want}`) })

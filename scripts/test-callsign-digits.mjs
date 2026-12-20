@@ -19,7 +19,7 @@ check('runway 13, "runway 13" said, callsign 13: not counted when only the calls
 check('runway 13 merged with callsign digits 4521', hasRunwayNumber('Left downwind runway 134521', '13', 'N4521H'), true)
 
 // ----- the real routes -----
-const post = async (url, body) => (await fetch(BASE + url, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Demo-Request': '1' }, body: JSON.stringify(body) })).json()
+const post = async (url, body) => (await fetch(BASE + url, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Local-Test': '1' }, body: JSON.stringify(body) })).json()
 // IFR: the clearance and readback from the screenshot.
 const clr = 'hawaiian fifty seven, cleared to columbus as filed, climb and maintain one zero thousand, expect flight level tree tree zero one zero minutes after departure, departure frequency one one eight point eight, squawk five one five seven'
 const rb = 'Cleared to the Columbus airport as filed, climb maintain 10,000, expect flight level 330, 10 minutes after departure, frequency 118.8, squawk 5157, Hawaiian 57.'

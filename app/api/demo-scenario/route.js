@@ -8,24 +8,30 @@ const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY })
 // the home page's IFR sample are different clearances: the home page asks with for=landing.
 const DEMO_SCENARIOS = { ground: GROUND, ifr: IFR_DEMO }
 
-export async function GET(request) {
-  const { searchParams } = new URL(request.url)
-  const type = searchParams.get('type') || 'ground'
-  const scenario = type === 'ifr' && searchParams.get('for') === 'landing' ? IFR_LANDING : DEMO_SCENARIOS[type] || DEMO_SCENARIOS.ground
+// Speech for each sample, kept while the server instance lives so repeat requests cost nothing
+const audioCache = new Map()
 
-  try {
+async function sampleAudio(scenario) {
+  if (!audioCache.has(scenario)) {
     const mp3 = await openai.audio.speech.create({
       model: 'tts-1',
       voice: 'onyx',
       input: forSpeech(scenario.clearance_text),
       speed: 1.1,
     })
+    const base64 = Buffer.from(await mp3.arrayBuffer()).toString('base64')
+    audioCache.set(scenario, `data:audio/mpeg;base64,${base64}`)
+  }
+  return audioCache.get(scenario)
+}
 
-    const buffer = Buffer.from(await mp3.arrayBuffer())
-    const base64 = buffer.toString('base64')
-    const audioUrl = `data:audio/mpeg;base64,${base64}`
+export async function GET(request) {
+  const { searchParams } = new URL(request.url)
+  const type = searchParams.get('type') || 'ground'
+  const scenario = type === 'ifr' && searchParams.get('for') === 'landing' ? IFR_LANDING : DEMO_SCENARIOS[type] || DEMO_SCENARIOS.ground
 
-    return Response.json({ ...scenario, audio_url: audioUrl })
+  try {
+    return Response.json({ ...scenario, audio_url: await sampleAudio(scenario) })
   } catch (err) {
     return Response.json({ error: err.message }, { status: 500 })
   }

@@ -20,7 +20,7 @@ check('NorCal Approach serves Auburn on 125.4 (FAA data)', byId.KAUN?.freq === '
 check('the FAA calls NorCal and SoCal by those names', Object.values(ff.facilities).includes('NorCal Approach') && Object.values(ff.facilities).includes('SoCal Approach'))
 check('altimeter stations have city names', ff.stations.length > 1500 && ff.stations.every((s) => /^[A-Za-z][A-Za-z ]+$/.test(s.name)))
 
-const one = async () => (await fetch(BASE + '/api/vfr-flight-following-scenario', { headers: { 'X-Demo-Request': '1' } })).json()
+const one = async () => (await fetch(BASE + '/api/vfr-flight-following-scenario', { headers: { 'X-Local-Test': '1' } })).json()
 await one() // the first request compiles the route
 const draws = []
 for (let i = 0; i < 300; i += 25) draws.push(...await Promise.all(Array.from({ length: 25 }, one)))

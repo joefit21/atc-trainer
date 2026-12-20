@@ -1,5 +1,5 @@
 import OpenAI from 'openai'
-import { requireSubscribed } from '@/lib/require-auth'
+import { subscriberOrDemo } from '@/lib/demo-access'
 import { generateSquawk as randomSquawk } from '@/lib/squawk.mjs'
 
 const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY })
@@ -25,11 +25,11 @@ function callsignAbbrev(spoken) {
 }
 
 export async function POST(request) {
-  const { authError } = await requireSubscribed(request)
+  const { authError, body } = await subscriberOrDemo(request, 'flightfollowing')
   if (authError) return authError
 
   try {
-    const { scenario, phase } = await request.json()
+    const { scenario, phase } = body
     const abbrev = callsignAbbrev(scenario.callsign_spoken)
     let controllerText
     let squawkCode = null

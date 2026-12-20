@@ -3,7 +3,7 @@
 // Needs the dev server on 3013 (BASE to change it) and ANTHROPIC_API_KEY. Run: node scripts/test-vfr-feedback.mjs
 const BASE = process.env.BASE || 'http://localhost:3013'
 const CS = { callsign_display: 'N4521H', callsign_spoken: 'November four five two one Hotel' }
-const post = async (url, body) => (await fetch(BASE + url, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Demo-Request': '1' }, body: JSON.stringify(body) })).json()
+const post = async (url, body) => (await fetch(BASE + url, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Local-Test': '1' }, body: JSON.stringify(body) })).json()
 
 // ---------- Class D arrival ----------
 const arrivalScenario = { airport_name: 'Palo Alto', airport_id: 'KPAO', runway: '13', pattern: 'left', atis: { letter: 'Alpha' }, tower_freq: '118.6', ground_freq: '125.0', parking_destination: 'the GA ramp', ...CS }

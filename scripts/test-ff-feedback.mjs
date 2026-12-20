@@ -29,7 +29,7 @@ const cases = [
 let failed = 0
 for (const [name, step, said, want, must] of cases) {
   const exchanges = base.map((e) => (e.step === step && said ? { ...e, pilot_said: said } : e))
-  const r = await (await fetch(BASE + '/api/vfr-flight-following-grade', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Demo-Request': '1' }, body: JSON.stringify({ scenario, exchanges, squawk_code: '3472' }) })).json()
+  const r = await (await fetch(BASE + '/api/vfr-flight-following-grade', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Local-Test': '1' }, body: JSON.stringify({ scenario, exchanges, squawk_code: '3472' }) })).json()
   const c = (r.call_feedback || []).find((x) => x.step === step)
   const ok = c && c.score === want && must.test(c.feedback)
   console.log(ok ? 'ok  ' : 'FAIL', name.padEnd(40), c?.score, JSON.stringify(c?.feedback)); if (!ok) failed++
@@ -46,7 +46,7 @@ for (const [fac, said, want] of [
   ['NorCal Approach', 'Nor Cal Approach, Cessna 4521 Hotel, 12 miles south of Auburn.', 100],
   ['NorCal Approach', 'Approach, Cessna 4521 Hotel, 12 miles south of Auburn.', 100],
 ]) {
-  const r = await (await fetch(BASE + '/api/vfr-flight-following-grade', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Demo-Request': '1' }, body: JSON.stringify({ scenario: { ...scenario, facility_name: fac }, exchanges: [{ step: 0, phase: 'initial_contact', situation: 'initial', pilot_said: said }] }) })).json()
+  const r = await (await fetch(BASE + '/api/vfr-flight-following-grade', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Local-Test': '1' }, body: JSON.stringify({ scenario: { ...scenario, facility_name: fac }, exchanges: [{ step: 0, phase: 'initial_contact', situation: 'initial', pilot_said: said }] }) })).json()
   const c = r.call_feedback?.[0]
   const ok = c?.score === want
   console.log(ok ? 'ok  ' : 'FAIL', `${fac}: "${said.split(',')[0]}"`.padEnd(60), c?.score, JSON.stringify(c?.feedback)); if (!ok) failed++

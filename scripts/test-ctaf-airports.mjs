@@ -21,7 +21,7 @@ const was = { KAUN: { 7: 'left', 25: 'left' }, KUKI: { 15: 'left', 33: 'right' }
 for (const [id, w] of Object.entries(was)) { const a = find(id); check(`${id} runways and patterns match the hand-checked values`, a && a.runways.length === Object.keys(w).length && a.runways.every((r) => w[r.rwy] === r.pattern), JSON.stringify(a)) }
 check('Auburn CTAF is 122.7 (FAA data)', find('KAUN')?.ctaf === '122.7')
 
-const get = async () => (await fetch(BASE + '/api/vfr-scenario', { headers: { 'X-Demo-Request': '1' } })).json()
+const get = async () => (await fetch(BASE + '/api/vfr-scenario', { headers: { 'X-Local-Test': '1' } })).json()
 const draws = await Promise.all(Array.from({ length: 200 }, get))
 let bad = 0, tail = 0
 const ids = new Set(), states = new Set()

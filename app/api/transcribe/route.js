@@ -1,4 +1,5 @@
 import OpenAI from 'openai'
+import { requireSubscribed } from '@/lib/require-auth'
 
 const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY })
 
@@ -14,6 +15,9 @@ const HALLUCINATION_PATTERNS = [
   /youtube\.com/i,
 ]
 
+// Without a subscription (the free demo) only a short recording is accepted
+const DEMO_AUDIO_LIMIT = 2 * 1024 * 1024
+
 export async function POST(request) {
   try {
     const formData = await request.formData()
@@ -22,6 +26,10 @@ export async function POST(request) {
     // Reject suspiciously small blobs — likely silence or accidental taps
     if (!audioFile || audioFile.size < 3000) {
       return Response.json({ text: '' })
+    }
+
+    if (audioFile.size > DEMO_AUDIO_LIMIT && (await requireSubscribed(request)).authError) {
+      return Response.json({ text: '' }, { status: 413 })
     }
 
     const transcription = await openai.audio.transcriptions.create({

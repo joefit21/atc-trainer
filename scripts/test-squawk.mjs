@@ -20,7 +20,7 @@ check('the demo clearances use assignable codes', demoCodes.every(isAssignableSq
 // The live scenarios. Needs a server: BASE=http://localhost:3013 (or production) node scripts/test-squawk.mjs
 if (process.env.BASE || process.env.LIVE) {
   const BASE = process.env.BASE || 'http://localhost:3013'
-  const H = { 'Content-Type': 'application/json', 'X-Demo-Request': '1' }
+  const H = { 'Content-Type': 'application/json', 'X-Local-Test': '1' }
   const W = { zero: 0, one: 1, two: 2, tree: 3, three: 3, four: 4, five: 5, six: 6, seven: 7, niner: 9, eight: 8 }
   const wordsToCode = (w) => w.trim().split(/\s+/).map((x) => W[x]).join('')
   const ifr = await Promise.all(Array.from({ length: 60 }, async () => (await fetch(BASE + '/api/scenario?type=ifr', { headers: H })).json()))

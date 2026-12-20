@@ -31,7 +31,7 @@ check('Class B and C airports are not in the list', ['KSEA', 'KSFO', 'KDEN', 'KB
 check('military fields are not in the list', ['KNKX', 'KLSV', 'KWRI'].every((id) => !find(id)))
 
 // 2. The scenarios.
-const get = async (path) => (await fetch(BASE + path, { headers: { 'X-Demo-Request': '1' } })).json()
+const get = async (path) => (await fetch(BASE + path, { headers: { 'X-Local-Test': '1' } })).json()
 const draws = []
 for (let i = 0; i < 120; i++) draws.push(['/api/vfr-class-d-scenario', get('/api/vfr-class-d-scenario')], ['/api/vfr-class-d-arrival-scenario', get('/api/vfr-class-d-arrival-scenario')])
 const states = new Set(), ids = new Set()

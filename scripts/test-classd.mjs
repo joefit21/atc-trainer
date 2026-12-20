@@ -53,7 +53,7 @@ check(`hold short happens about 1 in 3 times (${(100 * withHold / trials).toFixe
 check('no hold short at Palo Alto, ever', Array.from({ length: 2000 }, () => pickHoldShort(holdShortCandidates(airports.KPAO, '13'))).every((x) => x === null))
 
 // The fixed Redmond demo.
-const demo = readFileSync(new URL('../app/radio-lab/page.js', import.meta.url), 'utf8')
+const demo = readFileSync(new URL('../lib/demo-lab.mjs', import.meta.url), 'utf8')
 const dm = demo.slice(demo.indexOf('  classd: {'), demo.indexOf('  classdarrival: {'))
 check('Redmond demo lists real crossing runways and holds short of a real one', /hold_short_candidates: \['11', '29'\]/.test(dm) && /hold_short_runway: '11'/.test(dm) && /runway: '5'/.test(dm))
 console.log(failed ? `\n${failed} FAILED` : '\nALL PASS')

@@ -1,7 +1,7 @@
 import { parseAIJson } from '@/lib/parse-json'
 import Anthropic from '@anthropic-ai/sdk'
 import OpenAI from 'openai'
-import { requireSubscribed } from '@/lib/require-auth'
+import { subscriberOrDemo } from '@/lib/demo-access'
 import { stripWindReport } from '@/lib/controller-text.mjs'
 
 const anthropic = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY })
@@ -15,11 +15,11 @@ function runwaySpoken(rwy) {
 }
 
 export async function POST(request) {
-  const { authError } = await requireSubscribed(request)
+  const { authError, body } = await subscriberOrDemo(request, 'classd')
   if (authError) return authError
 
   try {
-    const { scenario, phase, pilot_said } = await request.json()
+    const { scenario, phase, pilot_said } = body
 
     const rwySpoken = runwaySpoken(scenario.runway)
     let prompt

@@ -11,7 +11,7 @@ const W = { zero: 0, one: 1, two: 2, tree: 3, four: 4, five: 5, six: 6, seven: 7
 const digits = (w) => w.trim().split(/\s+/).map((x) => W[x]).join('')
 let failed = 0, climbVia = 0, maintain = 0, vectors = 0, parityChecked = 0
 const bad = (msg, t) => { failed++; console.log('FAIL', msg, '\n     ', t) }
-const draw = async () => (await fetch(BASE + '/api/scenario?type=ifr', { headers: { 'X-Demo-Request': '1' } })).json()
+const draw = async () => (await fetch(BASE + '/api/scenario?type=ifr', { headers: { 'X-Local-Test': '1' } })).json()
 const results = []
 for (let i = 0; i < N; i += 8) results.push(...await Promise.all(Array.from({ length: Math.min(8, N - i) }, draw)))
 for (const r of results) {

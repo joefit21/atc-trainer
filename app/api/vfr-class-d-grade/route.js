@@ -1,5 +1,5 @@
 import Anthropic from '@anthropic-ai/sdk'
-import { requireSubscribed } from '@/lib/require-auth'
+import { subscriberOrDemo } from '@/lib/demo-access'
 import { gradeCalls } from '@/lib/call-grading.mjs'
 import { DEPARTURE as S } from '@/lib/grading-scenarios.mjs'
 
@@ -8,11 +8,10 @@ const anthropic = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY })
 // The model only quotes the words that satisfy each required element; the score and the
 // feedback are worked out in code (lib/call-scoring.mjs, lib/grading-scenarios.mjs).
 export async function POST(request) {
-  const { authError } = await requireSubscribed(request)
+  const { authError, body } = await subscriberOrDemo(request, 'classd')
   if (authError) return authError
 
   try {
-    const body = await request.json()
     const scenario = body.scenario
     const calls = body.exchanges
     const result = await gradeCalls({

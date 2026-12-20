@@ -1,7 +1,7 @@
 // Grader regression tests: correct readbacks must score ~100 and genuine errors must lose points.
 // Needs a running dev server (npm run dev -- --port 3013) and ANTHROPIC_API_KEY. Makes real (cheap) API calls.
 // Run: node scripts/test-grader.mjs
-const grade = async (c, r) => { try { return await (await fetch('http://localhost:3013/api/grade', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ clearance_text: c, readback_text: r, scenario_type: 'ifr', is_demo: true }) })).json() } catch (e) { return { error: String(e) } } }
+const grade = async (c, r) => { try { return await (await fetch('http://localhost:3013/api/grade', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Local-Test': '1' }, body: JSON.stringify({ clearance_text: c, readback_text: r, scenario_type: 'ifr', is_demo: true }) })).json() } catch (e) { return { error: String(e) } } }
 const tail = ', climb and maintain one zero thousand, expect flight level tree five zero one zero minutes after departure, departure frequency one two five point tree, squawk four tree two one'
 const rbTail = 'climb and maintain 10,000 expect flight level 350 ten minutes after departure departure frequency 125.3 squawk 4321'
 const cs = 'november one two tree alpha bravo'
