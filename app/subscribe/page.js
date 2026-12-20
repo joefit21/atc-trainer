@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation'
 import { Purchases } from '@revenuecat/purchases-capacitor'
 import { Capacitor } from '@capacitor/core'
 import { supabase } from '@/lib/supabase'
+import { syncSubscription } from '@/lib/sync-subscription'
 
 const RC_API_KEY = 'appl_tDPYfYHwQoiOXsOakSfWGJuIwjJ'
 const OFFERING_KEY = 'default - ATC Trainer'
@@ -43,7 +44,7 @@ export default function Subscribe() {
       const { customerInfo } = await Purchases.getCustomerInfo()
       if (customerInfo.entitlements.active['atc_access']) {
         if (session) {
-          await supabase.from('profiles').upsert({ id: session.user.id, is_subscribed: true })
+          await syncSubscription()
           router.replace('/radio-lab')
           return
         }
@@ -91,7 +92,7 @@ export default function Subscribe() {
       const { customerInfo } = await Purchases.purchasePackage({ aPackage: pkg })
       const { data: { session } } = await supabase.auth.getSession()
       if (customerInfo.entitlements.active['atc_access'] && session) {
-        await supabase.from('profiles').upsert({ id: session.user.id, is_subscribed: true })
+        await syncSubscription()
         router.replace('/radio-lab')
       } else {
         setStep('account')
@@ -109,8 +110,8 @@ export default function Subscribe() {
     try {
       const { data, error: signUpError } = await supabase.auth.signUp({ email, password })
       if (signUpError) throw signUpError
-      await supabase.from('profiles').upsert({ id: data.user.id, is_subscribed: true })
       await Purchases.logIn({ appUserID: data.user.id })
+      await syncSubscription()
       router.replace('/radio-lab')
     } catch (e) {
       setError(e.message || 'Something went wrong. Please try again.')
@@ -126,8 +127,8 @@ export default function Subscribe() {
       if (customerInfo.entitlements.active['atc_access']) {
         const { data: { session } } = await supabase.auth.getSession()
         if (session) {
-          await supabase.from('profiles').upsert({ id: session.user.id, is_subscribed: true })
           await Purchases.logIn({ appUserID: session.user.id })
+          await syncSubscription()
           router.replace('/radio-lab')
         } else {
           setStep('account')

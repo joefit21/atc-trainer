@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation'
 import { supabase } from '@/lib/supabase'
 import { Capacitor } from '@capacitor/core'
 import { recordWin, askForReview } from '@/lib/review-prompt'
+import { syncSubscription } from '@/lib/sync-subscription'
 
 const IS_NATIVE = Capacitor.isNativePlatform()
 
@@ -215,6 +216,9 @@ export default function RadioLab() {
             } else {
               router.push('/subscribe'); return
             }
+          } else if (session) {
+            // Record the purchase so the server routes allow it
+            await syncSubscription()
           }
         } else {
           // Web — check Supabase subscription flag
